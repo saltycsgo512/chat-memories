@@ -45,44 +45,57 @@ export function MemoriesSection() {
     if (!draft.trim() || adding) return;
     setAdding(true);
     setAddError("");
-    const res = await fetch("/api/memories", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ content: draft }),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      setMemories((prev) => [data.memory, ...(prev ?? [])]);
-      setDraft("");
-    } else {
+    try {
+      const res = await fetch("/api/memories", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ content: draft }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setMemories((prev) => [data.memory, ...(prev ?? [])]);
+        setDraft("");
+      } else {
+        setAddError("Could not add — try again.");
+      }
+    } catch {
       setAddError("Could not add — try again.");
+    } finally {
+      setAdding(false);
     }
-    setAdding(false);
   };
 
   const remove = async (id: string) => {
-    const res = await fetch(`/api/memories/${id}`, { method: "DELETE" });
-    if (res.ok) {
-      setMemories((prev) => (prev ?? []).filter((m) => m.id !== id));
-      if (editingId === id) setEditingId(null);
+    try {
+      const res = await fetch(`/api/memories/${id}`, { method: "DELETE" });
+      if (res.ok) {
+        setMemories((prev) => (prev ?? []).filter((m) => m.id !== id));
+        if (editingId === id) setEditingId(null);
+      }
+    } catch {
+      // network failure — leave the row as-is
     }
   };
 
   const saveEdit = async (id: string) => {
     if (!editDraft.trim()) return;
-    const res = await fetch(`/api/memories/${id}`, {
-      method: "PUT",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ content: editDraft }),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      setMemories((prev) =>
-        (prev ?? []).map((m) => (m.id === id ? data.memory : m)),
-      );
-      setEditingId(null);
-      setEditError("");
-    } else {
+    try {
+      const res = await fetch(`/api/memories/${id}`, {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ content: editDraft }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setMemories((prev) =>
+          (prev ?? []).map((m) => (m.id === id ? data.memory : m)),
+        );
+        setEditingId(null);
+        setEditError("");
+      } else {
+        setEditError("Could not save — try again.");
+      }
+    } catch {
       setEditError("Could not save — try again.");
     }
   };
