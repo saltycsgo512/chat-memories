@@ -53,7 +53,10 @@ export function MemoriesSection() {
       });
       if (res.ok) {
         const data = await res.json();
-        setMemories((prev) => [data.memory, ...(prev ?? [])]);
+        setMemories((prev) => [
+          data.memory,
+          ...(prev ?? []).filter((m) => m.id !== data.memory.id),
+        ]);
         setDraft("");
       } else {
         setAddError("Could not add — try again.");

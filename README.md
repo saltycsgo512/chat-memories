@@ -14,6 +14,7 @@ project and wire three touchpoints into your chat code.
 - React ≥ 19
 - Tailwind CSS ≥ 4
 - Node.js with `better-sqlite3` (native module)
+- A one-line `next.config` entry (see Quick start, step 6) so webpack leaves the native module alone
 
 ## Quick start
 
@@ -34,6 +35,11 @@ project and wire three touchpoints into your chat code.
    `<MemoriesSection />` on a settings page.
 5. Theme: if your project doesn't already define the paper tokens, add the
    snippet below to your global CSS.
+6. Config: add `serverExternalPackages: ["better-sqlite3"]` to your
+   `next.config` (e.g. `next.config.ts`:
+   `import type { NextConfig } from "next"; const nextConfig: NextConfig = { serverExternalPackages: ["better-sqlite3"] }; export default nextConfig;`),
+   and make sure `better-sqlite3` is installed in the host project
+   (`npm i better-sqlite3`).
 
 All imports are relative and types are self-contained — no path aliases
 required.
@@ -61,7 +67,7 @@ Import from the `src/index.ts` barrel:
 
 | Tool | Args | Display message | Behavior |
 |---|---|---|---|
-| `memory_add` | `content` (required) | "Saved a memory" | `Saved.` or `Already saved (id).` |
+| `memory_add` | `content` (required) | "Saved a memory" | `Saved.` or `Already saved (id).`; empty content → `Nothing to save.` |
 | `memory_search` | `query` (required) | "Searched memories" | Top-5: `Found N:` + `- {id} ({YYYY-MM-DD}) {content}` lines, or `No memories match.` |
 | `memory_list` | `limit?` (default 20, max 50) | "Listed memories" | Newest first, same line format; `No memories yet.` when empty |
 | `memory_update` | `id`, `content` (required) | "Updated a memory" | `Updated.` or `No memory with that id.` |
@@ -127,3 +133,6 @@ npm run typecheck
 - Content is capped at 500 chars on every write path (tool and API).
 - `memory_add` dedupes exact matches case-insensitively; updates do not.
 - `data/` is gitignored user data — never commit it.
+- The UI component fetches `/api/memories` paths relative to the site root; if
+  your host project uses a Next.js `basePath`, prefix the fetch URLs
+  accordingly.
